@@ -18,7 +18,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,10 +49,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fianzapp.R
 
-/** The three paths of a runtime permission (S11 Guide, section 4.1). */
-private enum class CameraPermission { GRANTED, ASK, DENIED_ONCE, DENIED_FOR_GOOD }
-
-/** A8: asks for the camera when it opens, then shows the preview and takes one photo. */
+/** A8: request camera access on entry and capture a photo using CameraX. */
 @Composable
 fun CameraScreen(
     onPhotoSaved: () -> Unit,
@@ -62,26 +58,22 @@ fun CameraScreen(
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
-
     fun isGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
         PackageManager.PERMISSION_GRANTED
 
     var asked by rememberSaveable { mutableStateOf(false) }
-    var permission by remember { mutableStateOf(if (isGranted()) CameraPermission.GRANTED else CameraPermission.ASK) }
+    fun shouldShowRationale() =
+        activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true
 
+    // Rebuild the UI state from Android and the restored request history, not from a saved grant.
+    var permission by remember {
+        mutableStateOf(resolveCameraPermission(isGranted(), asked, shouldShowRationale()))
+    }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asked = true
-        permission = when {
-            granted -> CameraPermission.GRANTED
-            // After a "no", Android only offers to explain again if the person did not say "don't ask again".
-            activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == true ->
-                CameraPermission.DENIED_ONCE
-            else -> CameraPermission.DENIED_FOR_GOOD
-        }
+        permission = resolveCameraPermission(granted, asked, shouldShowRationale())
     }
-
-    // A9: the location is asked for on this screen too, after the camera. The app must work with
-    // only the approximate one, and with none: the photo is then saved without a position.
+    // A9: ask for location after camera access; a photo can be saved without a position.
     var hasLocation by remember { mutableStateOf(hasLocationPermission(context)) }
     var locationAsked by rememberSaveable { mutableStateOf(false) }
     val locationLauncher = rememberLauncherForActivityResult(
@@ -90,10 +82,8 @@ fun CameraScreen(
         locationAsked = true
         hasLocation = result.values.any { it }
     }
-
-    // Ask when the screen opens, not when the app starts.
     LaunchedEffect(Unit) {
-        if (!isGranted() && !asked) launcher.launch(Manifest.permission.CAMERA)
+        if (permission == CameraPermission.ASK && !asked) launcher.launch(Manifest.permission.CAMERA)
     }
     LaunchedEffect(permission) {
         if (permission == CameraPermission.GRANTED && !hasLocation && !locationAsked) {
@@ -102,12 +92,13 @@ fun CameraScreen(
             )
         }
     }
-    // Coming back from Settings with the permission turned on.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (isGranted()) permission = CameraPermission.GRANTED
+        val granted = isGranted()
+        // A permission that was previously granted can be revoked in system settings.
+        if (!granted && permission == CameraPermission.GRANTED) asked = true
+        permission = resolveCameraPermission(granted, asked, shouldShowRationale())
         hasLocation = hasLocationPermission(context)
     }
-
     when (permission) {
         CameraPermission.GRANTED -> CameraPreview(viewModel, hasLocation, onPhotoSaved, modifier)
         CameraPermission.ASK -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -148,8 +139,7 @@ private fun CameraPreview(
     val previewView = remember { PreviewView(context) }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-
-    // Binds the back camera to this screen's lifecycle, and lets it go when the screen closes.
+    // Keep the existing lifecycle binding and release the camera on disposal.
     DisposableEffect(lifecycleOwner) {
         val providerFuture = ProcessCameraProvider.getInstance(context)
         providerFuture.addListener({
@@ -166,7 +156,6 @@ private fun CameraPreview(
             if (providerFuture.isDone) providerFuture.get().unbindAll()
         }
     }
-
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
         Column(
@@ -178,11 +167,11 @@ private fun CameraPreview(
         ) {
             Text(
                 stringResource(if (hasLocation) R.string.camera_location_on else R.string.camera_location_off),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             )
             if (failed) {
@@ -198,7 +187,6 @@ private fun CameraPreview(
                     saving = true
                     failed = false
                     val file = viewModel.newPhotoFile()
-                    // The photo goes to a file in the internal folder, the only one the FileProvider shares.
                     val options = ImageCapture.OutputFileOptions.Builder(file).build()
                     imageCapture.takePicture(
                         options,
@@ -207,7 +195,6 @@ private fun CameraPreview(
                             override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                                 viewModel.savePhoto(file, onPhotoSaved)
                             }
-
                             override fun onError(exception: ImageCaptureException) {
                                 file.delete()
                                 saving = false
