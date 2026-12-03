@@ -1514,3 +1514,22 @@ NO ENCUENTRO COMO PONER LA VISTA EN PROJECTS
 ### What happened
 
 pending
+
+## DV-43
+
+- **Date and time:** 2026-12-03 13:11
+- **Author:** Darío Valdemar
+- **Tool:** Claude Code (desktop app; same session as DV-42)
+- **Files touched:** prompts/dario-v.md
+- **Result:** accepted (a review; no code changed)
+- **How I checked it:** Claude Code read `git log`, `git status` and the three logbooks, and ran `testDebugUnitTest` (BUILD SUCCESSFUL, 42 tests, 0 failures) and `assembleDebug` (BUILD SUCCESSFUL) on the merged `main` (`ed1a059`). It cannot see the emulator.
+
+### Prompt
+
+```text
+comprueba todo y dime que me falta a mi por hacer, que puedes hacer tu, y que nos falta como equipo
+```
+
+### What happened
+
+Claude Code checked the state after my commit `7162930` and my merge `ed1a059` of Miguel's uploads. Miguel's camera, theme and icon replaced the ones of DV-32; the app still builds and the tests pass. It listed what is left for me, for Claude Code and for the group.
