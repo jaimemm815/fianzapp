@@ -60,6 +60,7 @@
     <string name="lease_keys_hint">Leave it empty until the end of the lease</string>
     <string name="lease_save">Save</string>
     <string name="lease_fill_required">Fill in the address, the landlord, the move-in date and the deposit to save.</string>
+    <string name="lease_fix_errors">Correct the fields marked in red to save.</string>
     <string name="lease_ready">Ready to save.</string>
     <string name="lease_saved">Saved.</string>
     <string name="lease_error_required">Required</string>
@@ -175,6 +176,7 @@
     <string name="report_sending">Sending…</string>
     <string name="report_sent">Sent. The landlord can read it now.</string>
     <string name="report_send_failed">Could not send the report: %1$s</string>
+    <string name="report_send_not_tenant">Only the tenant\'s account can send the report. Sign out and sign in as the tenant.</string>
     <string name="report_send_not_signed">The report must be signed before it is sent.</string>
     <string name="report_send_no_code">Create the lease code first: the report is sent to that lease.</string>
     <string name="lease_code_label">Lease code</string>

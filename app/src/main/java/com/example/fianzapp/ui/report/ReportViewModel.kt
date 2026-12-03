@@ -20,6 +20,7 @@ import com.example.fianzapp.data.remote.isFirebaseConfigured
 import com.example.fianzapp.domain.comparePhotos
 import com.example.fianzapp.domain.parseLabels
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -145,7 +146,14 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
                 .collection(REPORTS).document(phase.name)
                 .set(document)
                 .addOnSuccessListener { _sendState.value = SendState.Sent }
-                .addOnFailureListener { _sendState.value = SendState.Failed(it.message ?: it.javaClass.simpleName) }
+                .addOnFailureListener {
+                    // Awkward case: the rules refuse anyone but the tenant, such as the landlord's account.
+                    val denied = (it as? FirebaseFirestoreException)?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+                    _sendState.value = SendState.Failed(
+                        if (denied) context.getString(R.string.report_send_not_tenant)
+                        else it.message ?: it.javaClass.simpleName
+                    )
+                }
         }
     }
 

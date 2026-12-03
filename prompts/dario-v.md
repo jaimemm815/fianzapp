@@ -1503,7 +1503,7 @@ Claude Code told me where the logbook is and how to find each placeholder, and l
 - **Tool:** Claude Code (desktop app; same session as DV-41)
 - **Files touched:** prompts/dario-v.md
 - **Result:** accepted (an explanation; no code changed)
-- **How I checked it:** pending
+- **How I checked it:**  Me: I opened it in a new window and clicked soft-wrap, to be able to read everything at once.
 
 ### Prompt
 
@@ -1533,3 +1533,41 @@ comprueba todo y dime que me falta a mi por hacer, que puedes hacer tu, y que no
 ### What happened
 
 Claude Code checked the state after my commit `7162930` and my merge `ed1a059` of Miguel's uploads. Miguel's camera, theme and icon replaced the ones of DV-32; the app still builds and the tests pass. It listed what is left for me, for Claude Code and for the group.
+
+## DV-44
+
+- **Date and time:** 2026-12-03 18:32
+- **Author:** Darío Valdemar
+- **Tool:** Claude Code (desktop app; same session as DV-43)
+- **Files touched:** prompts/dario-v.md
+- **Result:** accepted (a review; no code changed)
+- **How I checked it:** Claude Code ran `git fetch`, read `git log`, `git status` and the three logbooks, and ran `testDebugUnitTest` (BUILD SUCCESSFUL, 42 tests, 0 failures) and `assembleDebug` (BUILD SUCCESSFUL). It did not pull. It cannot see the emulator.
+
+### Prompt
+
+```text
+we advanced, check what were still missing, and again tell me what Im missing, docs/presentacion.md, what is this?
+```
+
+### What happened
+
+Claude Code checked what changed since DV-43: Jaime filled his `[TODO]`s, Miguel rewrote his logbook as dated MB entries, and the app code did not change. It listed what is still missing and explained what `docs/presentacion.md` is: the presentation script I asked for in DV-29, not written yet.
+
+## DV-45
+
+- **Date and time:** 2026-12-03 18:44
+- **Author:** Darío Valdemar
+- **Tool:** Claude Code (desktop app; same session as DV-44)
+- **Files touched:** prompts/dario-v.md, app/src/main/java/com/example/fianzapp/ui/lease/LeaseScreen.kt, app/src/main/java/com/example/fianzapp/ui/report/ReportViewModel.kt, app/src/main/res/values/strings.xml
+- **Result:** pending
+- **How I checked it:** Me: Checked the app again from top to bottom and everyting was perfect, the little mistakes were fixed, and everything else worked.
+
+### Prompt
+
+```text
+arregla los detalles que has encontrado y damos el proyecto por finalizado a no ser que yo tenga que comprobar algo mas
+```
+
+### What happened
+
+pending

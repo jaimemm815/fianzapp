@@ -158,6 +158,10 @@ fun LeaseForm(
         Text(
             text = stringResource(
                 when {
+                    // A field written wrongly (not just empty) asks to fix it, not to fill it in.
+                    !check.isValid && listOf(
+                        check.address, check.landlordName, check.moveInDate, check.deposit, check.keysReturnedDate
+                    ).any { it != null && it != LeaseFieldError.REQUIRED } -> R.string.lease_fix_errors
                     !check.isValid -> R.string.lease_fill_required
                     justSaved -> R.string.lease_saved
                     else -> R.string.lease_ready
