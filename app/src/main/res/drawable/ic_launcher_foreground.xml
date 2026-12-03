@@ -1,23 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Fianzapp launcher icon, foreground: a house with a keyhole, the flat whose deposit comes back.
-  Everything stays inside the 66 dp safe zone (21 to 87), so no launcher mask cuts it.
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Roof -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,31L81,54L76,54L76,56L32,56L32,54L27,54Z" />
-    <!-- Walls -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,56L74,56L74,79L34,79Z" />
-    <!-- Keyhole, in the teal of the theme -->
-    <path
-        android:fillColor="#16877B"
-        android:pathData="M54,59.5a4.5,4.5 0,1 1,-0.01 0ZM51.6,66L56.4,66L57.6,74L50.4,74Z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M27,49L54,26L81,49L75,56L72,53V79H36V53L33,56Z" />
+    <path android:fillColor="#006B60" android:pathData="M44,59L50,65L63,52L68,57L50,75L39,64Z" />
 </vector>
