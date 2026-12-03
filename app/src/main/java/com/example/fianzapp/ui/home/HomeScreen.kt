@@ -3,7 +3,6 @@ package com.example.fianzapp.ui.home
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,12 +46,9 @@ import com.example.fianzapp.R
 import com.example.fianzapp.ui.theme.FianzappTheme
 
 /*
- * Home screen: only its look. The three options and where they go are decided in
- * FianzappNavHost.kt. Colours are local to this screen, so the inner screens keep the app theme.
+ * Home screen: only its look. The options and where they go are decided in FianzappNavHost.kt.
+ * Every colour comes from the app theme (ui/theme), so Home and the inner screens look the same.
  */
-
-private val Navy = Color(0xFF12324F)
-private val Teal = Color(0xFF16877B)
 
 private data class HomePalette(
     val background: Color,
@@ -68,34 +64,21 @@ private data class HomePalette(
 )
 
 @Composable
-private fun homePalette(): HomePalette =
-    if (isSystemInDarkTheme()) {
-        HomePalette(
-            background = Color(0xFF0E1620),
-            header = Color(0xFF0A1C2E),
-            onHeader = Color.White,
-            onHeaderMuted = Color(0xFFB9C7D3),
-            card = Color(0xFF16222E),
-            cardBorder = Color(0x26FFFFFF),
-            title = Color(0xFFE8EEF3),
-            body = Color(0xFFA7B4C0),
-            accent = Color(0xFF5CC2B5),
-            iconBackground = Color(0x1F5CC2B5)
-        )
-    } else {
-        HomePalette(
-            background = Color(0xFFF4F6F8),
-            header = Navy,
-            onHeader = Color.White,
-            onHeaderMuted = Color(0xFFC9D6E2),
-            card = Color.White,
-            cardBorder = Color(0xFFE1E6EB),
-            title = Navy,
-            body = Color(0xFF5A6876),
-            accent = Teal,
-            iconBackground = Color(0xFFE6F3F1)
-        )
-    }
+private fun homePalette(): HomePalette {
+    val colors = MaterialTheme.colorScheme
+    return HomePalette(
+        background = colors.background,
+        header = colors.primaryContainer,
+        onHeader = colors.onPrimaryContainer,
+        onHeaderMuted = colors.onPrimaryContainer.copy(alpha = 0.78f),
+        card = colors.surface,
+        cardBorder = colors.outlineVariant,
+        title = colors.onSurface,
+        body = colors.onSurfaceVariant,
+        accent = colors.secondary,
+        iconBackground = colors.secondaryContainer
+    )
+}
 
 private class HomeOption(
     @StringRes val title: Int,
@@ -192,7 +175,7 @@ private fun HomeHeader(palette: HomePalette) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(10.dp)),
+                    .background(palette.onHeader.copy(alpha = 0.12f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(Icons.Filled.Home, contentDescription = null, tint = palette.onHeader)

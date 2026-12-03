@@ -18,7 +18,6 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,8 +65,12 @@ fun CameraScreen(
     fun isGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
         PackageManager.PERMISSION_GRANTED
 
+    // Both survive a rotation: if only asked did, a "no" followed by a rotation went back to ASK and,
+    // since the app does not ask twice, the screen stayed on the spinner.
     var asked by rememberSaveable { mutableStateOf(false) }
-    var permission by remember { mutableStateOf(if (isGranted()) CameraPermission.GRANTED else CameraPermission.ASK) }
+    var permission by rememberSaveable {
+        mutableStateOf(if (isGranted()) CameraPermission.GRANTED else CameraPermission.ASK)
+    }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         asked = true
@@ -178,11 +181,11 @@ private fun CameraPreview(
         ) {
             Text(
                 stringResource(if (hasLocation) R.string.camera_location_on else R.string.camera_location_off),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+                    .background(MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             )
             if (failed) {

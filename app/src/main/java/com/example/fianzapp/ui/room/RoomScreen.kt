@@ -46,7 +46,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.fianzapp.R
-import androidx.compose.ui.graphics.Color
 import com.example.fianzapp.domain.Comparison
 import com.example.fianzapp.domain.isFarFromFlat
 import com.example.fianzapp.domain.parseLabels
@@ -174,14 +173,15 @@ private fun ItemCard(entry: ItemWithPhotos, distances: Map<Long, Float>, onTakeP
 /** A10: the answer of the comparison. It checks like with like; it never says whether something is damaged. */
 @Composable
 private fun ComparisonChip(comparison: Comparison) {
-    val (text, colour) = when (comparison) {
-        Comparison.SAME -> R.string.room_compare_same to MaterialTheme.colorScheme.primary
-        Comparison.DIFFERENT -> R.string.room_compare_different to MaterialTheme.colorScheme.error
-        Comparison.CANNOT_TELL -> R.string.room_compare_cannot_tell to MaterialTheme.colorScheme.outline
+    val colors = MaterialTheme.colorScheme
+    val (text, colour, onColour) = when (comparison) {
+        Comparison.SAME -> Triple(R.string.room_compare_same, colors.primary, colors.onPrimary)
+        Comparison.DIFFERENT -> Triple(R.string.room_compare_different, colors.error, colors.onError)
+        Comparison.CANNOT_TELL -> Triple(R.string.room_compare_cannot_tell, colors.outline, colors.surface)
     }
     Text(
         stringResource(text),
-        color = Color.White,
+        color = onColour,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier
             .background(colour, RoundedCornerShape(50))

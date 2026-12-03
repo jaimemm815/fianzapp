@@ -6,18 +6,18 @@ import com.google.firebase.FirebaseApp
 /*
  * A6: where the reports live in Firestore.
  *
- *   leases/{FIRESTORE_LEASE_ID}                 created by hand in the console, with the fields
- *                                               tenantUid and landlordUid (S9 Guide, section 12.8)
- *   leases/{FIRESTORE_LEASE_ID}/reports/{phase} one document per report: MOVE_IN and MOVE_OUT
+ *   leases/{code}                 created from the app by the tenant, with tenantUid = their uid and
+ *                                 landlordUid = "". The landlord joins by typing the code, which
+ *                                 writes their uid in landlordUid (domain/LeaseCode.kt, firestore.rules)
+ *   leases/{code}/reports/{phase} one document per report: MOVE_IN and MOVE_OUT
  *
  * Field names are text, so a typo is not caught by the compiler: they are written only here.
  */
 
-/** The id of the lease's document, written in one place (S9 Guide, sections 8.1 and 8.2). */
-const val FIRESTORE_LEASE_ID = "fianzapp-lease"
-
 const val LEASES = "leases"
 const val REPORTS = "reports"
+const val TENANT_UID = "tenantUid"
+const val LANDLORD_UID = "landlordUid"
 
 /**
  * True once app/google-services.json is in place and the google-services plugin is on: Firebase

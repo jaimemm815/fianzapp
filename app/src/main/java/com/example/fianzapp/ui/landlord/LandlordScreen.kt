@@ -24,13 +24,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fianzapp.R
 import com.example.fianzapp.SignaturePad
-import com.example.fianzapp.data.remote.FIRESTORE_LEASE_ID
 import com.example.fianzapp.data.remote.LEASES
 import com.example.fianzapp.data.remote.REPORTS
 import com.example.fianzapp.data.remote.ReportDocument
 import com.example.fianzapp.decodeSignature
+import com.example.fianzapp.domain.formatLeaseCode
 import com.example.fianzapp.ui.account.AccountViewModel
 import com.example.fianzapp.ui.account.FirebaseNotConfigured
+import com.example.fianzapp.ui.account.JoinLeaseForm
+import com.example.fianzapp.ui.account.LeaseLinkViewModel
 import com.example.fianzapp.ui.account.SignInForm
 import com.example.fianzapp.ui.account.SignedInBar
 import com.google.firebase.firestore.FirebaseFirestore
@@ -45,9 +47,11 @@ private val timeFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.ME
 @Composable
 fun LandlordScreen(
     modifier: Modifier = Modifier,
-    accountViewModel: AccountViewModel = viewModel()
+    accountViewModel: AccountViewModel = viewModel(),
+    leaseLinkViewModel: LeaseLinkViewModel = viewModel()
 ) {
     val email by accountViewModel.userEmail.collectAsStateWithLifecycle()
+    val leaseCode by leaseLinkViewModel.landlordCode.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -68,7 +72,17 @@ fun LandlordScreen(
             }
             else -> {
                 SignedInBar(signedIn, onSignOut = accountViewModel::signOut)
-                LiveReports(key = signedIn)
+                val code = leaseCode
+                if (code == null) {
+                    // Not joined yet: the landlord types the code the tenant gave them.
+                    JoinLeaseForm(leaseLinkViewModel)
+                } else {
+                    Text(
+                        stringResource(R.string.landlord_lease, formatLeaseCode(code)),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    LiveReports(account = signedIn, leaseCode = code)
+                }
             }
         }
     }
@@ -76,13 +90,13 @@ fun LandlordScreen(
 
 /** Listens to the reports while the screen is open (DisposableEffect, S9 Guide, section 11.2). */
 @Composable
-private fun LiveReports(key: String) {
-    var reports by remember(key) { mutableStateOf<List<ReportDocument>?>(null) }
-    var error by remember(key) { mutableStateOf<String?>(null) }
+private fun LiveReports(account: String, leaseCode: String) {
+    var reports by remember(account, leaseCode) { mutableStateOf<List<ReportDocument>?>(null) }
+    var error by remember(account, leaseCode) { mutableStateOf<String?>(null) }
 
-    DisposableEffect(key) {
+    DisposableEffect(account, leaseCode) {
         val registration = FirebaseFirestore.getInstance()
-            .collection(LEASES).document(FIRESTORE_LEASE_ID).collection(REPORTS)
+            .collection(LEASES).document(leaseCode).collection(REPORTS)
             .addSnapshotListener { snapshot, e ->
                 if (e != null) {
                     // A read the rules refuse is an error, not an empty list (S9 Guide, section 11.4).

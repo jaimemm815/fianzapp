@@ -27,6 +27,10 @@ private object Keys {
     val WARNING_SENT_FOR = stringPreferencesKey("warning_sent_for")
     /** A7: the deadline whose "deadline reached" notification was already sent. */
     val DEADLINE_SENT_FOR = stringPreferencesKey("deadline_sent_for")
+    /** A6: the code of the lease this phone created as the tenant (the id of its Firestore document). */
+    val TENANT_LEASE_CODE = stringPreferencesKey("tenant_lease_code")
+    /** A6: the code of the lease this phone joined as the landlord. Kept apart, so one phone can try both. */
+    val LANDLORD_LEASE_CODE = stringPreferencesKey("landlord_lease_code")
 }
 
 /** Reads and writes the settings. Screens and the A7 worker all use this same DataStore. */
@@ -54,5 +58,16 @@ class SettingsRepository(context: Context) {
 
     suspend fun markDeadlineSent(deadline: String) {
         dataStore.edit { it[Keys.DEADLINE_SENT_FOR] = deadline }
+    }
+
+    val tenantLeaseCode: Flow<String?> = dataStore.data.map { it[Keys.TENANT_LEASE_CODE] }
+    val landlordLeaseCode: Flow<String?> = dataStore.data.map { it[Keys.LANDLORD_LEASE_CODE] }
+
+    suspend fun setTenantLeaseCode(code: String) {
+        dataStore.edit { it[Keys.TENANT_LEASE_CODE] = code }
+    }
+
+    suspend fun setLandlordLeaseCode(code: String?) {
+        dataStore.edit { if (code == null) it.remove(Keys.LANDLORD_LEASE_CODE) else it[Keys.LANDLORD_LEASE_CODE] = code }
     }
 }

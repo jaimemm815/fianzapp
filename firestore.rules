@@ -1,6 +1,8 @@
 // A6: who may read and write the reports of Fianzapp.
 //
-// leases/{leaseId} is created by hand in the console with two fields, tenantUid and landlordUid.
+// leases/{leaseId} is created from the app: the tenant writes tenantUid = their own uid and an empty
+// landlordUid, and the id of the document is the lease code. The landlord joins by typing the code,
+// which writes their own uid in landlordUid. Each person can only add themselves, and only once.
 // Its reports live in leases/{leaseId}/reports/{phase}. The reports do not hold the two uids, so
 // the rules go up to the lease's document to read them (Session 9 Guide, sections 12.4 and 12.5).
 //
@@ -20,9 +22,23 @@ service cloud.firestore {
     }
 
     match /leases/{leaseId} {
-      // The lease document itself is written only in the console.
       allow read: if isTenant(resource) || isLandlord(resource);
-      allow write: if false;
+
+      // The tenant creates the lease with their own uid, the two fields only and no landlord yet.
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['tenantUid', 'landlordUid'])
+        && request.resource.data.tenantUid == request.auth.uid
+        && request.resource.data.landlordUid == '';
+
+      // The landlord joins once: they may only write their own uid into an empty landlordUid, and
+      // nothing else changes. The tenant cannot join their own lease as its landlord.
+      allow update: if request.auth != null
+        && resource.data.landlordUid == ''
+        && request.auth.uid != resource.data.tenantUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['landlordUid'])
+        && request.resource.data.landlordUid == request.auth.uid;
+
+      allow delete: if false;
 
       match /reports/{reportId} {
         function lease() {

@@ -176,6 +176,17 @@
     <string name="report_sent">Sent. The landlord can read it now.</string>
     <string name="report_send_failed">Could not send the report: %1$s</string>
     <string name="report_send_not_signed">The report must be signed before it is sent.</string>
+    <string name="report_send_no_code">Create the lease code first: the report is sent to that lease.</string>
+    <string name="lease_code_label">Lease code</string>
+    <string name="lease_code_create_text">To send reports, create the lease in Firebase once. You get a code to give to your landlord.</string>
+    <string name="lease_code_create">Create lease code</string>
+    <string name="lease_code_give">Give this code to your landlord. They type it in Landlord, with their own account, to read the reports.</string>
+    <string name="lease_code_invalid">A lease code has 8 letters and numbers, such as K7QM-4XTB.</string>
+    <string name="lease_code_refused">No lease has this code, or it already has a landlord. Check the code with the tenant.</string>
+    <string name="lease_join_title">Join the lease</string>
+    <string name="lease_join_text">Type the code the tenant gave you. Your account is added to that lease as its landlord.</string>
+    <string name="lease_join">Join</string>
+    <string name="landlord_lease">Lease %1$s</string>
 
     <string name="account_sign_in_title">Sign in</string>
     <string name="account_email">Email</string>

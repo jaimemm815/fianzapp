@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -69,13 +69,16 @@ fun SignaturePad(
     // latest values through these.
     val latestSignature by rememberUpdatedState(signature)
     val latestOnSignatureChange by rememberUpdatedState(onSignatureChange)
+    // The pad is the "paper" of the theme and the ink its text colour, also in dark mode.
+    val paper = MaterialTheme.colorScheme.surface
+    val inkColour = MaterialTheme.colorScheme.onSurface
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(160.dp)
-            .background(Color.White)
-            .border(1.dp, Color.Gray)
+            .background(paper)
+            .border(1.dp, MaterialTheme.colorScheme.outline)
             // A line that leaves the pad is not drawn over the rest of the screen.
             .clipToBounds()
             .pointerInput(enabled) {
@@ -105,7 +108,7 @@ fun SignaturePad(
                 moveTo(line.first().x, line.first().y)
                 for (point in line.drop(1)) lineTo(point.x, point.y)
             }
-            drawPath(path, Color.Black, style = ink)
+            drawPath(path, inkColour, style = ink)
         }
     }
 }

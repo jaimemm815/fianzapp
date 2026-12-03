@@ -10,7 +10,7 @@ import com.example.fianzapp.data.db.PhotoEntity
 import com.example.fianzapp.data.db.ReportEntity
 import com.example.fianzapp.R
 import com.example.fianzapp.data.ChecklistRepository
-import com.example.fianzapp.data.remote.FIRESTORE_LEASE_ID
+import com.example.fianzapp.data.SettingsRepository
 import com.example.fianzapp.data.remote.ItemDocument
 import com.example.fianzapp.data.remote.LEASES
 import com.example.fianzapp.data.remote.REPORTS
@@ -67,6 +67,7 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
 
     private val db = FianzappDatabase.getInstance(application)
     private val checklistRepository = ChecklistRepository(application)
+    private val settings = SettingsRepository(application)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<ReportUiState> = db.leaseDao().observeLease()
@@ -133,8 +134,14 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
                 _sendState.value = SendState.Failed(context.getString(R.string.report_send_not_signed))
                 return@launch
             }
+            // Awkward case: no lease code yet, so there is no lease in Firestore to send it to.
+            val code = settings.tenantLeaseCode.first()
+            if (code == null) {
+                _sendState.value = SendState.Failed(context.getString(R.string.report_send_no_code))
+                return@launch
+            }
             FirebaseFirestore.getInstance()
-                .collection(LEASES).document(FIRESTORE_LEASE_ID)
+                .collection(LEASES).document(code)
                 .collection(REPORTS).document(phase.name)
                 .set(document)
                 .addOnSuccessListener { _sendState.value = SendState.Sent }

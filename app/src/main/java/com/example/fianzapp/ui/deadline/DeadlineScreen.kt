@@ -44,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -181,17 +180,18 @@ private fun SummaryCard(deadline: LocalDate, status: DeadlineStatus) {
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
-            val (text, colour) = when (status) {
-                is DeadlineStatus.DaysLeft -> stringResource(R.string.deadline_days_left, status.days) to
-                    MaterialTheme.colorScheme.primary
-                DeadlineStatus.Today -> stringResource(R.string.deadline_today) to
-                    MaterialTheme.colorScheme.tertiary
-                is DeadlineStatus.Passed -> stringResource(R.string.deadline_passed, status.daysAgo) to
-                    MaterialTheme.colorScheme.error
+            val colors = MaterialTheme.colorScheme
+            val (text, colour, onColour) = when (status) {
+                is DeadlineStatus.DaysLeft ->
+                    Triple(stringResource(R.string.deadline_days_left, status.days), colors.primary, colors.onPrimary)
+                DeadlineStatus.Today ->
+                    Triple(stringResource(R.string.deadline_today), colors.tertiary, colors.onTertiary)
+                is DeadlineStatus.Passed ->
+                    Triple(stringResource(R.string.deadline_passed, status.daysAgo), colors.error, colors.onError)
             }
             Text(
                 text,
-                color = Color.White,
+                color = onColour,
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier
                     .background(colour, RoundedCornerShape(50))

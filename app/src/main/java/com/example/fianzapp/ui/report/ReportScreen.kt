@@ -41,6 +41,8 @@ import com.example.fianzapp.decodeSignature
 import com.example.fianzapp.encodeSignature
 import com.example.fianzapp.ui.account.AccountViewModel
 import com.example.fianzapp.ui.account.FirebaseNotConfigured
+import com.example.fianzapp.ui.account.LeaseLinkViewModel
+import com.example.fianzapp.ui.account.TenantLeaseCode
 import com.example.fianzapp.ui.account.SignInForm
 import com.example.fianzapp.ui.account.SignedInBar
 import java.time.Instant
@@ -245,10 +247,12 @@ private fun SignatureBlock(label: String, text: String, onChange: (String) -> Un
 private fun SendToLandlord(
     onSend: () -> Unit,
     viewModel: ReportViewModel,
-    accountViewModel: AccountViewModel = viewModel()
+    accountViewModel: AccountViewModel = viewModel(),
+    leaseLinkViewModel: LeaseLinkViewModel = viewModel()
 ) {
     val email by accountViewModel.userEmail.collectAsStateWithLifecycle()
     val sendState by viewModel.sendState.collectAsStateWithLifecycle()
+    val leaseCode by leaseLinkViewModel.tenantCode.collectAsStateWithLifecycle()
 
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     Text(stringResource(R.string.report_send_title), style = MaterialTheme.typography.titleMedium)
@@ -262,9 +266,10 @@ private fun SendToLandlord(
         }
         else -> {
             SignedInBar(signedIn, onSignOut = accountViewModel::signOut)
+            TenantLeaseCode(leaseCode, leaseLinkViewModel)
             Button(
                 onClick = onSend,
-                enabled = sendState != SendState.Sending,
+                enabled = sendState != SendState.Sending && leaseCode != null,
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(R.string.report_send)) }
             when (val s = sendState) {

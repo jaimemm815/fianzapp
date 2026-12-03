@@ -13,11 +13,14 @@ Besides the steps in the skeleton's guide:
 3. Start on Home: **Lease** first (address, landlord, move-in date, deposit). Every other screen reads the lease.
 4. **Rooms → Add room**, open the room and tap the **Move-in** or **Move-out** slot of an item to take its photo. The **Report** tab of a phase can be signed once that phase has at least one photo.
 5. **Location (A9):** in the emulator, open *Extended controls (⋯) → Location*, pick a point and press *Set location* before taking photos. Approximate location is enough; without it the photo is still saved, with no position.
-6. **Firebase accounts (A6):** the project has two invented test accounts, one for the tenant and one for the landlord, created in the console under *Authentication → Users*. Ask the group for their passwords; they are never written in the repository. To recreate them in another project:
-   - In *Authentication → Sign-in method*, enable Email/Password, then add the two users and copy each **User UID**.
-   - In *Firestore Database → Data*, create collection `leases`, document `fianzapp-lease`, with two string fields `tenantUid` and `landlordUid` holding those UIDs.
+6. **Firebase accounts (A6):** the project has two invented test accounts, one for the tenant and one for the landlord, created in the console under *Authentication → Users*. Ask the group for their passwords; they are never written in the repository. Any new account can also be made in the app with **Create account**. Nothing about the lease is typed in the console: the app creates it. To set up another project:
+   - In *Authentication → Sign-in method*, enable Email/Password.
    - In *Firestore Database → Rules*, publish the content of `firestore.rules`.
-7. To try A6: **Report** → sign the report → sign in as the tenant → **Send**. Then **Sign out**, open **Landlord** and sign in as the landlord: the report appears, live.
+7. To try A6:
+   1. **Report** → sign the report → sign in as the tenant → **Create lease code**. The app creates `leases/<code>` with the tenant's uid and shows the code, such as `K7QM-4XTB`.
+   2. **Send report**.
+   3. **Sign out**, open **Landlord**, sign in as the landlord, type the code and press **Join**. The app writes the landlord's uid into that lease, and the report appears, live.
+   4. Awkward cases: a code with the wrong length is refused before anything is sent; a code that does not exist, or a lease that already has a landlord, is refused by the rules and the app says so.
 8. **Reminder (A7):** in **Settings**, set the days of warning, turn the reminder on (the app asks for permission to notify) and use **Check now** to run the worker once. WorkManager does not run at an exact time, so the daily check can arrive later in the day.
 
 ## Real API or recorded response (A5)
@@ -40,7 +43,7 @@ One row for each row of block A. A row that is not in this table scores 0.
 | A3 | Days of warning before the deadline and the reminder switch, kept in one Preferences DataStore | `data/Settings.kt`, `domain/Reminders.kt`, `ui/settings/SettingsScreen.kt`, `ui/settings/SettingsViewModel.kt` | Settings (also shown on Deposit deadline) |
 | A4 | Room database: lease, rooms, photos (with time, position and labels) and signed reports | `data/db/Entities.kt`, `data/db/Daos.kt`, `data/db/FianzappDatabase.kt` | Every screen reads it |
 | A5 | Checklist of what to photograph in each room type, from Retrofit or the recorded file, with loading, error and empty states | `data/Checklist.kt`, `data/ChecklistRepository.kt`, `HttpClient.kt`, `ui/checklist/ChecklistScreen.kt`, `ui/checklist/ChecklistViewModel.kt` | Checklist, Add room, Room |
-| A6 | Tenant and landlord sign in with Firebase Auth; the signed report (no photos, signatures as text) goes to Firestore, and the landlord reads it live | `ui/account/AccountViewModel.kt`, `ui/account/AccountViews.kt`, `data/remote/Firestore.kt`, `ui/report/ReportScreen.kt`, `ui/report/ReportViewModel.kt`, `ui/landlord/LandlordScreen.kt`, `firestore.rules` | Report, Landlord |
+| A6 | Tenant and landlord sign in with Firebase Auth; the tenant creates the lease from the app and the landlord joins it with its code, under rules that let each person add only themselves; the signed report (no photos, signatures as text) goes to Firestore, and the landlord reads it live | `domain/LeaseCode.kt`, `ui/account/LeaseLinkViewModel.kt`, `ui/account/LeaseLinkViews.kt`, `ui/account/AccountViewModel.kt`, `ui/account/AccountViews.kt`, `data/remote/Firestore.kt`, `data/Settings.kt`, `ui/report/ReportScreen.kt`, `ui/report/ReportViewModel.kt`, `ui/landlord/LandlordScreen.kt`, `firestore.rules` | Report, Landlord |
 | A7 | Daily worker that notifies the warning and the deadline (`depositDeadline` = keys returned + 1 month), each only once | `reminder/DepositReminderWorker.kt`, `domain/DepositDeadline.kt`, `domain/DeadlineStatus.kt`, `domain/Reminders.kt`, `ui/deadline/DeadlineScreen.kt`, `ui/deadline/DeadlineViewModel.kt` | Notification, Settings, Deposit deadline |
 | A8 | Camera permission with its three paths and CameraX; one photo per item and phase, plus damage photos with a note, saved under `filesDir/photos/<roomId>/` | `ui/camera/CameraScreen.kt`, `ui/camera/CameraViewModel.kt` | Camera (from Room) |
 | A9 | Approximate location of each photo, distance from the flat and a warning when it is far | `ui/camera/PhotoSensors.kt`, `ui/camera/CameraViewModel.kt`, `domain/PhotoChecks.kt`, `ui/room/RoomViewModel.kt` | Camera, Room |
